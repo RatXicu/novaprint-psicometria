@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Novaprint — Sistema de Evaluación Psicométrica</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#0F1A2E;--navy-l:#1B2D4A;--accent:#00D4AA;--accent-d:#00B894;
+  --w:#fff;--g50:#F8FAFC;--g100:#F1F5F9;--g200:#E2E8F0;--g300:#CBD5E1;
+  --g500:#64748B;--g700:#334155;--g900:#0F172A;
+  --red:#EF4444;--amber:#F59E0B;--green:#10B981;--blue:#3B82F6;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--g50);color:var(--g900);min-height:100vh}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* Top Nav */
+.topnav{background:var(--navy);color:var(--w);display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;position:sticky;top:0;z-index:100}
+.topnav .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:-0.5px}
+.topnav .logo span{background:var(--accent);color:var(--navy);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}
+.topnav .nav-btns{display:flex;gap:4px}
+.topnav .nav-btns button{background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--w);padding:7px 16px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.topnav .nav-btns button:hover,.topnav .nav-btns button.active{background:var(--accent);color:var(--navy);border-color:var(--accent)}
+
+/* Cards & Layout */
+.container{max-width:1100px;margin:0 auto;padding:24px}
+.card{background:var(--w);border:1px solid var(--g200);border-radius:12px;padding:20px;margin-bottom:16px}
+.card h3{font-size:14px;color:var(--navy);margin-bottom:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat-card{background:var(--w);border:1px solid var(--g200);border-radius:10px;padding:14px}
+.stat-card .label{font-size:10px;color:var(--g500);text-transform:uppercase;letter-spacing:.8px}
+.stat-card .value{font-size:28px;font-weight:800;margin-top:4px}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-green{background:#DCFCE7;color:#166534}
+.badge-yellow{background:#FEF9C3;color:#854D0E}
+.badge-gray{background:var(--g200);color:#475569}
+.badge-red{background:#FEE2E2;color:#991B1B}
+.badge-accent{background:#E0FFF8;color:#065F46}
+.btn{border:none;padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px;transition:all .2s}
+.btn-primary{background:var(--accent);color:var(--navy)}
+.btn-primary:hover{background:var(--accent-d)}
+.btn-secondary{background:var(--g200);color:var(--g700)}
+.btn-dark{background:var(--navy);color:var(--w)}
+.btn-sm{padding:5px 12px;font-size:11px;border-radius:6px}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--g50)}
+th{padding:10px 12px;text-align:left;font-weight:600;color:var(--g700);border-bottom:1px solid var(--g200);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:10px 12px;border-bottom:1px solid var(--g100)}
+
+/* Progress bar */
+.progress-bar{height:6px;background:var(--g200);border-radius:3px;overflow:hidden}
+.progress-bar .fill{height:100%;background:var(--accent);border-radius:3px;transition:width .5s ease}
+
+/* Score bar */
+.score-bar{display:flex;align-items:center;gap:8px}
+.score-bar .bar{width:48px;height:6px;background:var(--g200);border-radius:3px;overflow:hidden}
+.score-bar .bar .fill{height:100%;border-radius:3px}
+
+/* Candidate portal */
+.cand-block{max-width:640px;margin:0 auto;padding:24px}
+.cand-header{background:var(--w);border-bottom:1px solid var(--g200);padding:12px 24px;display:flex;justify-content:space-between;align-items:center}
+.scenario-box{background:#FFFBEB;border-radius:10px;padding:16px;margin-bottom:16px;border-left:4px solid var(--amber)}
+.option-card{background:var(--w);border-radius:10px;padding:14px;margin-bottom:8px;border:2px solid var(--g200);cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .2s}
+.option-card:hover{border-color:var(--g300)}
+.option-card.selected{border-color:var(--accent)}
+.option-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.likert-scale{display:flex;gap:6px;justify-content:space-between}
+.likert-btn{flex:1;padding:12px 4px;border-radius:8px;cursor:pointer;text-align:center;border:1px solid var(--g300);background:var(--w);color:var(--g700);font-size:11px;line-height:1.3;font-family:inherit;font-weight:400;transition:all .2s}
+.likert-btn:hover{border-color:var(--g500)}
+.likert-btn.selected{background:var(--accent);border:2px solid var(--accent-d);color:var(--navy);font-weight:700}
+
+/* IAT */
+.iat-container{text-align:center;padding-top:20px}
+.iat-cats{display:flex;justify-content:space-between;margin-bottom:32px}
+.iat-cat{padding:8px 20px;border-radius:8px;font-weight:700;font-size:14px}
+.iat-cat-pos{background:#DCFCE7;color:#166534}
+.iat-cat-neg{background:#FEE2E2;color:#991B1B}
+.iat-word{font-size:48px;font-weight:800;color:var(--navy);margin:40px 0;letter-spacing:-1px}
+.iat-btns{display:flex;justify-content:center;gap:24px}
+.iat-btn{width:72px;height:72px;border-radius:50%;font-size:28px;cursor:pointer;font-weight:700;border-width:3px;border-style:solid}
+.iat-btn-l{background:#DCFCE7;border-color:#166534;color:#166534}
+.iat-btn-r{background:#FEE2E2;border-color:#991B1B;color:#991B1B}
+.iat-timer{width:60px;height:4px;background:var(--g200);border-radius:2px;margin:20px auto 0;overflow:hidden}
+.iat-timer .fill{width:100%;height:100%;background:var(--red);animation:shrink 1.5s linear forwards}
+@keyframes shrink{from{width:100%}to{width:0%}}
+
+/* Radar chart */
+.radar-container{display:flex;flex-direction:column;align-items:center}
+.radar-legend{display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--g500)}
+.radar-legend .dot{width:12px;height:3px;display:inline-block;border-radius:1px}
+
+/* Bars chart */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px}
+.bar-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px}
+.bar-col .bar{width:100%;border-radius:4px 4px 0 0;background:var(--accent);transition:height .3s ease;min-height:2px}
+.bar-col .bar-label{font-size:10px;color:var(--g500)}
+.bar-col .bar-value{font-size:10px;font-weight:700;color:var(--navy)}
+
+/* Weakness bars */
+.weak-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.weak-row .name{width:140px;font-size:12px;color:var(--g700);text-align:right;flex-shrink:0}
+.weak-row .bar-wrap{flex:1;height:8px;background:var(--g100);border-radius:4px;overflow:hidden}
+.weak-row .bar-fill{height:100%;border-radius:4px}
+.weak-row .gap-val{font-size:11px;font-weight:700;width:40px;flex-shrink:0}
+
+/* Interview guide */
+.interview-q{padding:8px 12px;background:var(--g50);border-radius:8px;margin-bottom:8px;font-size:13px;color:var(--g700);border-left:3px solid var(--accent);line-height:1.5}
+
+/* MFC triada */
+.mfc-card{background:var(--w);border-radius:10px;padding:16px;margin-bottom:10px;border:2px solid var(--g200);transition:all .2s}
+.mfc-card.has-answer{border-color:var(--accent)}
+.mfc-options{display:flex;gap:6px;margin-top:10px}
+.mfc-opt{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--g300);background:var(--w);color:var(--g700);font-family:inherit;transition:all .15s}
+.mfc-opt:hover{border-color:var(--g500)}
+.mfc-opt.selected{border:2px solid var(--accent);background:#E0FFF8;color:#065F46}
+
+/* Select / Input */
+.form-group{margin-bottom:10px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--g700);margin-bottom:4px}
+.form-group select,.form-group input{width:100%;padding:8px;border-radius:6px;border:1px solid var(--g300);font-size:13px;font-family:inherit}
+
+/* Responsive */
+@media(max-width:768px){
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .topnav .nav-btns button{padding:6px 10px;font-size:11px}
+}
+
+/* Hidden */
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topnav" id="topnav">
+  <div class="logo"><span>N</span> Novaprint Psicometría</div>
+  <div class="nav-btns" id="mainNav">
+    <button class="active" onclick="showPortal('recruiter')">Reclutador</button>
+    <button onclick="showPortal('candidate')">Candidato</button>
+    <button onclick="showPortal('hr')">Gerencia RH</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PORTAL: RECRUITER -->
+<!-- ============================================================ -->
+<div id="portal-recruiter" class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <div>
+      <h1 style="font-size:22px;color:var(--navy)">Panel del Reclutador</h1>
+      <p style="color:var(--g500);font-size:14px;margin-top:2px">Gestión de evaluaciones psicométricas</p>
+    </div>
+    <button class="btn btn-primary" onclick="toggleNewEval()">+ Nueva Evaluación</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid-4" style="margin-bottom:20px">
+    <div class="stat-card"><div class="label">Completadas</div><div class="value" style="color:var(--green)">3</div></div>
+    <div class="stat-card"><div class="label">En curso</div><div class="value" style="color:var(--amber)">1</div></div>
+    <div class="stat-card"><div class="label">Pendientes</div><div class="value" style="color:var(--g500)">1</div></div>
+    <div class="stat-card"><div class="label">Score Promedio</div><div class="value" style="color:var(--accent)">75%</div></div>
+  </div>
+
+  <!-- New Eval Form (hidden by default) -->
+  <div id="newEvalForm" class="card hidden" style="border:2px solid var(--accent)">
+    <h3 style="font-size:16px;margin-bottom:14px">Crear Nueva Evaluación</h3>
+    <div class="grid-3">
+      <div class="form-group"><label>Planta</label><select id="selPlanta"></select></div>
+      <div class="form-group"><label>Familia de Puesto</label><select id="selFamilia"></select></div>
+      <div class="form-group"><label>Nivel Jerárquico</label><select id="selNivel"></select></div>
+    </div>
+    <div class="form-group"><label>Nombre del candidato</label><input type="text" placeholder="Nombre completo" id="inputCandName"></div>
+    <div class="form-group">
+      <label>10 Competencias seleccionadas por el motor</label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px" id="compTags"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn btn-primary" onclick="generateToken()">Generar Token de Acceso</button>
+      <button class="btn btn-secondary" onclick="toggleNewEval()">Cancelar</button>
+    </div>
+    <div id="tokenResult" class="hidden" style="margin-top:12px;padding:12px;background:#F0FDF4;border-radius:8px;border:1px solid var(--green)">
+      <div style="font-size:12px;color:var(--g700)">Token generado — compartir con el candidato:</div>
+      <div class="mono" style="font-size:24px;font-weight:800;color:var(--navy);margin-top:4px" id="tokenValue"></div>
+      <div style="font-size:11px;color:var(--g500);margin-top:4px">Válido por 72 horas</div>
+    </div>
+  </div>
+
+  <!-- Candidates Table -->
+  <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr><th>Candidato</th><th>Puesto</th><th>Planta</th><th>Estado</th><th>Score</th><th>Fecha</th><th></th></tr></thead>
+      <tbody id="candidatesTable"></tbody>
+    </table>
+  </div>
+
+  <!-- Report View (hidden) -->
+  <div id="reportView" class="hidden">
+    <button class="btn btn-secondary btn-sm" onclick="hideReport()" style="margin-bottom:14px">← Volver al dashboard</button>
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="font-size:20px;color:var(--navy)" id="rptName"></h2>
+        <p style="color:var(--g500);font-size:14px;margin:4px 0 16px" id="rptPuesto"></p>
+        <div class="grid-2" style="gap:10px">
+          <div style="background:var(--g50);padding:12px;border-radius:8px">
+            <div style="font-size:10px;color:var(--g500);text-transform:uppercase;letter-spacing:1px">Score de Fit</div>
+            <div style="font-size:32px;font-weight:800" id="rptScore"></div>
+          </div>
+          <div style="background:var(--g50);padding:12px;border-radius:8px">
+            <div style="font-size:10px;color:var(--g500);text-transform:uppercase;letter-spacing:1px">Confiabilidad</div>
+            <div style="font-size:32px;font-weight:800;color:var(--green)" id="rptValidity"></div>
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          <div style="font-size:12px;font-weight:600;color:var(--g700);margin-bottom:6px">Top 3 Fortalezas</div>
+          <div id="rptStrengths"></div>
+          <div style="font-size:12px;font-weight:600;color:var(--g700);margin:10px 0 6px">Top 3 Áreas de Desarrollo</div>
+          <div id="rptWeaknesses"></div>
+        </div>
+      </div>
+      <div class="card radar-container">
+        <h3 style="margin-bottom:8px">Perfil vs. Ideal del Puesto</h3>
+        <svg id="radarSvg" width="260" height="260"></svg>
+        <div class="radar-legend">
+          <span><span class="dot" style="background:var(--accent)"></span> Candidato</span>
+          <span><span class="dot" style="background:var(--blue);border-top:1px dashed"></span> Ideal</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <h3 style="font-size:15px;color:var(--navy);margin-bottom:8px">Guía de Entrevista Sugerida</h3>
+      <p style="font-size:13px;color:var(--g500);margin-bottom:10px">Preguntas conductuales para profundizar en áreas de desarrollo:</p>
+      <div id="rptQuestions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PORTAL: CANDIDATE -->
+<!-- ============================================================ -->
+<div id="portal-candidate" class="hidden">
+  <!-- Welcome -->
+  <div id="cand-welcome" class="cand-block" style="text-align:center;padding-top:60px">
+    <div style="width:64px;height:64px;background:var(--accent);border-radius:16px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center">
+      <span style="font-size:28px;font-weight:800;color:var(--navy)">N</span>
+    </div>
+    <h1 style="font-size:24px;color:var(--navy);margin-bottom:8px">Evaluación de Competencias</h1>
+    <p style="font-size:15px;color:var(--g500);margin-bottom:24px">Novaprint</p>
+    <div style="background:var(--g50);border-radius:12px;padding:20px;text-align:left;margin-bottom:24px">
+      <p style="font-size:14px;color:var(--g700);line-height:1.6;margin-bottom:12px">Esta evaluación consta de <strong>4 bloques</strong> y tomará aproximadamente <strong>25-30 minutos</strong>. No hay respuestas correctas o incorrectas — buscamos conocer tu estilo natural de trabajo.</p>
+      <div class="grid-2" style="gap:8px">
+        <div style="background:var(--w);padding:10px;border-radius:8px;border:1px solid var(--g200)"><div style="font-size:12px;font-weight:700;color:var(--navy)">Bloque 1</div><div style="font-size:11px;color:var(--g500)">Preferencias de trabajo · ~8 min</div></div>
+        <div style="background:var(--w);padding:10px;border-radius:8px;border:1px solid var(--g200)"><div style="font-size:12px;font-weight:700;color:var(--navy)">Bloque 2</div><div style="font-size:11px;color:var(--g500)">Escenarios laborales · ~10 min</div></div>
+        <div style="background:var(--w);padding:10px;border-radius:8px;border:1px solid var(--g200)"><div style="font-size:12px;font-weight:700;color:var(--navy)">Bloque 3</div><div style="font-size:11px;color:var(--g500)">Categorización rápida · ~4 min</div></div>
+        <div style="background:var(--w);padding:10px;border-radius:8px;border:1px solid var(--g200)"><div style="font-size:12px;font-weight:700;color:var(--navy)">Bloque 4</div><div style="font-size:11px;color:var(--g500)">Autoevaluación · ~6 min</div></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="padding:14px 40px;font-size:16px" onclick="startTest()">Comenzar Evaluación</button>
+  </div>
+
+  <!-- Test Header -->
+  <div id="cand-header" class="cand-header hidden">
+    <span style="font-weight:700;color:var(--navy);font-size:14px" id="blockLabel">Bloque 1</span>
+    <div style="display:flex;align-items:center;gap:8px;min-width:180px">
+      <div class="progress-bar" style="flex:1"><div class="fill" id="testProgress" style="width:0%"></div></div>
+      <span style="font-size:12px;font-weight:600;color:var(--g700)" id="testPct">0%</span>
+    </div>
+  </div>
+
+  <!-- MFC Block -->
+  <div id="cand-mfc" class="cand-block hidden"></div>
+
+  <!-- SJT Block -->
+  <div id="cand-sjt" class="cand-block hidden"></div>
+
+  <!-- IAT Block -->
+  <div id="cand-iat" class="cand-block hidden"></div>
+
+  <!-- Likert Block -->
+  <div id="cand-likert" class="cand-block hidden"></div>
+
+  <!-- Done -->
+  <div id="cand-done" class="cand-block hidden" style="text-align:center;padding-top:80px">
+    <div style="width:80px;height:80px;background:#DCFCE7;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--green)">✓</div>
+    <h1 style="font-size:24px;color:var(--navy);margin-bottom:8px">¡Evaluación Completada!</h1>
+    <p style="color:var(--g500);font-size:15px;margin-bottom:24px">Gracias por completar la evaluación. Tu reclutador recibirá los resultados y se pondrá en contacto contigo.</p>
+    <button class="btn btn-secondary" onclick="showPortal('recruiter')">Cerrar</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PORTAL: HR MANAGEMENT -->
+<!-- ============================================================ -->
+<div id="portal-hr" class="container hidden">
+  <h1 style="font-size:22px;color:var(--navy);margin-bottom:2px">Dashboard Ejecutivo — Gerencia RH</h1>
+  <p style="color:var(--g500);font-size:14px;margin-bottom:20px">Analítica de evaluaciones psicométricas Novaprint</p>
+
+  <div class="grid-4" style="margin-bottom:20px">
+    <div class="stat-card"><div class="label">Total Evaluaciones</div><div class="value" style="color:var(--navy)">159</div></div>
+    <div class="stat-card"><div class="label">Score Promedio</div><div class="value" style="color:var(--accent)">71%</div></div>
+    <div class="stat-card"><div class="label">Tasa de Completado</div><div class="value" style="color:var(--green)">94%</div></div>
+    <div class="stat-card"><div class="label">Alertas de Validez</div><div class="value" style="color:var(--red)">3</div></div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Monthly Chart -->
+    <div class="card">
+      <h3>Evaluaciones por Mes</h3>
+      <div class="bar-chart" id="monthlyChart"></div>
+    </div>
+    <!-- Plant Stats -->
+    <div class="card">
+      <h3>Rendimiento por Planta</h3>
+      <table>
+        <thead><tr><th>Planta</th><th>Evaluaciones</th><th>Score Prom.</th></tr></thead>
+        <tbody id="plantTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Weakest competencies -->
+    <div class="card">
+      <h3>Competencias con Mayor Brecha (Pool General)</h3>
+      <p style="font-size:12px;color:var(--g500);margin-bottom:12px">Candidatos puntúan más bajo vs. perfil ideal</p>
+      <div id="weakComps"></div>
+    </div>
+    <!-- Validity Alerts -->
+    <div class="card">
+      <h3>Alertas de Validez Recientes</h3>
+      <div style="margin-bottom:10px;padding:10px;background:#FEF2F2;border-radius:8px;border-left:3px solid var(--red)">
+        <div style="font-size:12px;font-weight:600;color:#991B1B">Alta Deseabilidad Social</div>
+        <div style="font-size:11px;color:var(--g700)">Roberto Sánchez — Inspector CC (GDL) — DS Score: 4.8/5</div>
+      </div>
+      <div style="margin-bottom:10px;padding:10px;background:#FEF9C3;border-radius:8px;border-left:3px solid var(--amber)">
+        <div style="font-size:12px;font-weight:600;color:#854D0E">Inconsistencia en Likert</div>
+        <div style="font-size:11px;color:var(--g700)">Laura Méndez — Aux. Empaque (TLC) — ICI: 0.42</div>
+      </div>
+      <div style="padding:10px;background:#FEF9C3;border-radius:8px;border-left:3px solid var(--amber)">
+        <div style="font-size:12px;font-weight:600;color:#854D0E">Tiempo Anómalo en SJT</div>
+        <div style="font-size:11px;color:var(--g700)">Carlos Ruiz — Impresor 1T (CDMX) — Promedio: 8s/escenario</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const PLANTAS = ["NOVA CDMX","NOVA GDL","NOVA TLC","NOVA CORP","NOVA BR","NOVA PE","NOVA GT"];
+const FAMILIAS = ["Producción / Operación","Calidad / Aseguramiento","Mantenimiento","Almacén e Insumos","Logística / Contabilidad","Administración / Contabilidad","Planeación","Diseño / Pre-prensa","RRHH / Desarrollo Organizacional","Compras / Comercio Exterior","Gerencia Corporativa","Comercial / Ventas","Administración de Planta / HSE","Gerencia de Planta","Dirección","TI / Sistemas","Proyectos / Excelencia Operativa"];
+const NIVELES = ["Director","Gerente","Jefe / Supervisor","Coordinador","Especialista / Senior","Técnico / Operador Calificado","Asistente","Auxiliar / Operador"];
+const COMPS = ["Autodisciplina","Trabajo en equipo","Atención al detalle","Seguimiento de instrucciones","Respeto por normas","Orientación a resultados","Manejo del estrés","Honestidad","Resolución de problemas","Comunicación asertiva"];
+
+const CANDIDATES = [
+  {id:1,name:"María López García",token:"NVP-2026-0401",puesto:"Impresor 1T",planta:"NOVA CDMX",status:"completado",score:78,date:"2026-02-15"},
+  {id:2,name:"Juan Pérez Hernández",token:"NVP-2026-0402",puesto:"Auxiliar de cortador",planta:"NOVA CDMX",status:"completado",score:65,date:"2026-02-16"},
+  {id:3,name:"Ana Martínez Ruiz",token:"NVP-2026-0403",puesto:"Coordinador de producción",planta:"NOVA CDMX",status:"en_curso",score:null,date:"2026-02-17"},
+  {id:4,name:"Roberto Sánchez",token:"NVP-2026-0404",puesto:"Inspector de CC",planta:"NOVA GDL",status:"pendiente",score:null,date:"2026-02-18"},
+  {id:5,name:"Diana Torres",token:"NVP-2026-0405",puesto:"Reembobinador",planta:"NOVA CDMX",status:"completado",score:82,date:"2026-02-14"},
+];
+
+const MFC = [
+  {a:{t:"Me mantengo tranquilo incluso cuando un compañero reacciona con enojo hacia mí.",c:"C01"},b:{t:"Cuando noto un error pequeño en un producto, lo reporto de inmediato.",c:"C21"},c:{t:"Si hay un problema en la línea, intento resolverlo antes de que me lo pidan.",c:"C23"}},
+  {a:{t:"Prefiero seguir un procedimiento paso a paso aunque crea que hay una forma más rápida.",c:"C38"},b:{t:"Me ofrezco a explicar procesos a compañeros nuevos aunque nadie me lo pida.",c:"C31"},c:{t:"Cuando tengo varias tareas pendientes, las organizo por prioridad antes de empezar.",c:"C26"}},
+  {a:{t:"Si mi supervisor me da retroalimentación negativa, la tomo como oportunidad de mejora.",c:"C07"},b:{t:"Cuando trabajo en equipo, me aseguro de que todos participen.",c:"C10"},c:{t:"Me gusta proponer ideas diferentes para mejorar cómo hacemos las cosas.",c:"C18"}},
+];
+
+const SJT = [
+  {scenario:"Estás operando la impresora y notas que los últimos 200 metros de material tienen un tono de color ligeramente diferente al estándar aprobado. El pedido es urgente y el cliente lo necesita hoy. Tu supervisor no está en planta.",opts:["Detengo la máquina, separo el material y llamo a calidad para que revise.","Continúo imprimiendo porque la diferencia es mínima y el pedido es urgente.","Ajusto los parámetros para corregir el tono sin reportar los 200m anteriores.","Espero a que regrese mi supervisor para que él decida."]},
+  {scenario:"Un compañero de tu turno está descargando su frustración contigo porque siente que le asignaron más trabajo. Está alzando la voz frente a otros compañeros.",opts:["Le pido con calma que platiquemos aparte y le pregunto qué le molesta.","Le digo que no es mi culpa y que hable con el supervisor.","Lo ignoro y sigo trabajando; no quiero meterme en problemas.","Le explico que entiendo su molestia y sugiero hablar con el supervisor juntos."]},
+];
+
+const IAT_POS = ["Colaborar","Compartir","Apoyar","Juntos","Equipo","Cooperar","Sumar","Grupo"];
+const IAT_NEG = ["Solo","Competir","Mío","Individual","Separado","Exclusivo","Aislado","Independiente"];
+
+const LIKERT = [
+  {t:"Cumplo mis horarios y compromisos aunque nadie me lo esté checando.",c:"C03"},
+  {t:"Disfruto más lograr resultados cuando es un esfuerzo en equipo.",c:"C10"},
+  {t:"Me siento satisfecho cuando supero las metas que me asignan.",c:"C22"},
+  {t:"Cuando algo sale mal, me recupero rápido y busco cómo seguir adelante.",c:"C07"},
+  {t:"Me siento orgulloso de la empresa donde trabajo.",c:"C39"},
+  {t:"Nunca he sentido envidia por el éxito de un compañero de trabajo.",c:"DS"},
+];
+
+const STRENGTHS = ["Autodisciplina","Atención al detalle","Trabajo en equipo"];
+const WEAKNESSES = ["Manejo del estrés","Comunicación asertiva","Proactividad"];
+const INTERVIEW_QS = [
+  "Cuéntame de una situación reciente donde tuviste que trabajar bajo mucha presión. ¿Cómo manejaste el estrés?",
+  "Dame un ejemplo donde tuviste que comunicar una idea difícil a un compañero. ¿Qué hiciste para que te entendiera?",
+  "¿Alguna vez identificaste un problema antes de que alguien te lo señalara? ¿Qué hiciste al respecto?",
+];
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPortal(portal) {
+  document.querySelectorAll('#mainNav button').forEach((b,i) => {
+    b.classList.toggle('active', ['recruiter','candidate','hr'][i] === portal);
+  });
+  document.getElementById('portal-recruiter').classList.toggle('hidden', portal !== 'recruiter');
+  document.getElementById('portal-candidate').classList.toggle('hidden', portal !== 'candidate');
+  document.getElementById('portal-hr').classList.toggle('hidden', portal !== 'hr');
+  document.getElementById('topnav').classList.toggle('hidden', false);
+  
+  if (portal === 'candidate') {
+    resetCandidate();
+  }
+}
+
+// ============================================================
+// RECRUITER PORTAL
+// ============================================================
+function initRecruiter() {
+  // Populate selects
+  const sp = document.getElementById('selPlanta');
+  const sf = document.getElementById('selFamilia');
+  const sn = document.getElementById('selNivel');
+  PLANTAS.forEach(p => sp.innerHTML += `<option>${p}</option>`);
+  FAMILIAS.forEach(f => sf.innerHTML += `<option>${f}</option>`);
+  NIVELES.forEach(n => sn.innerHTML += `<option>${n}</option>`);
+  
+  // Comp tags
+  const ct = document.getElementById('compTags');
+  COMPS.forEach(c => ct.innerHTML += `<span class="badge badge-accent">${c}</span>`);
+  
+  // Candidates table
+  renderCandidates();
+}
+
+function renderCandidates() {
+  const tb = document.getElementById('candidatesTable');
+  tb.innerHTML = '';
+  CANDIDATES.forEach(c => {
+    const statusMap = {completado:{cls:'badge-green',lbl:'Completado'},en_curso:{cls:'badge-yellow',lbl:'En curso'},pendiente:{cls:'badge-gray',lbl:'Pendiente'}};
+    const s = statusMap[c.status];
+    const scoreHtml = c.score !== null
+      ? `<div class="score-bar"><div class="bar"><div class="fill" style="width:${c.score}%;background:${c.score>=70?'var(--green)':c.score>=50?'var(--amber)':'var(--red)'}"></div></div><span style="font-size:14px;font-weight:700;color:${c.score>=70?'var(--green)':c.score>=50?'var(--amber)':'var(--red)'}">${c.score}%</span></div>`
+      : '<span style="color:var(--g500);font-size:13px">—</span>';
+    const btnHtml = c.status === 'completado' ? `<button class="btn btn-dark btn-sm" onclick="showReport(${c.id})">Ver reporte</button>` : '';
+    tb.innerHTML += `<tr>
+      <td style="font-weight:600;color:var(--navy)">${c.name}</td>
+      <td style="color:var(--g700)">${c.puesto}</td>
+      <td style="color:var(--g500)">${c.planta}</td>
+      <td><span class="badge ${s.cls}">${s.lbl}</span></td>
+      <td>${scoreHtml}</td>
+      <td style="color:var(--g500)">${c.date}</td>
+      <td>${btnHtml}</td>
+    </tr>`;
+  });
+}
+
+function toggleNewEval() {
+  document.getElementById('newEvalForm').classList.toggle('hidden');
+  document.getElementById('tokenResult').classList.add('hidden');
+}
+
+function generateToken() {
+  const token = 'NVP-' + new Date().getFullYear() + '-' + (Math.floor(Math.random()*9000)+1000);
+  document.getElementById('tokenValue').textContent = token;
+  document.getElementById('tokenResult').classList.remove('hidden');
+}
+
+function showReport(id) {
+  const c = CANDIDATES.find(x => x.id === id);
+  if (!c) return;
+  document.querySelector('#portal-recruiter > div:first-child').classList.add('hidden');
+  document.querySelector('#portal-recruiter .grid-4').classList.add('hidden');
+  document.getElementById('newEvalForm').classList.add('hidden');
+  document.querySelector('#portal-recruiter .card:last-of-type').classList.add('hidden');
+  document.getElementById('reportView').classList.remove('hidden');
+  
+  document.getElementById('rptName').textContent = c.name;
+  document.getElementById('rptPuesto').textContent = c.puesto + ' — ' + c.planta;
+  const scoreEl = document.getElementById('rptScore');
+  scoreEl.textContent = c.score + '%';
+  scoreEl.style.color = c.score >= 70 ? 'var(--green)' : 'var(--amber)';
+  document.getElementById('rptValidity').textContent = (Math.floor(Math.random()*15)+80) + '%';
+  
+  let sh = '', wh = '';
+  STRENGTHS.forEach(s => sh += `<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--green);font-size:14px">▲</span><span style="font-size:13px;color:var(--g700)">${s}</span></div>`);
+  WEAKNESSES.forEach(w => wh += `<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="color:var(--amber);font-size:14px">▼</span><span style="font-size:13px;color:var(--g700)">${w}</span></div>`);
+  document.getElementById('rptStrengths').innerHTML = sh;
+  document.getElementById('rptWeaknesses').innerHTML = wh;
+  
+  let qh = '';
+  INTERVIEW_QS.forEach((q,i) => qh += `<div class="interview-q">${i+1}. ${q}</div>`);
+  document.getElementById('rptQuestions').innerHTML = qh;
+  
+  drawRadar();
+}
+
+function hideReport() {
+  document.querySelector('#portal-recruiter > div:first-child').classList.remove('hidden');
+  document.querySelector('#portal-recruiter .grid-4').classList.remove('hidden');
+  document.querySelector('#portal-recruiter .card:last-of-type').classList.remove('hidden');
+  document.getElementById('reportView').classList.add('hidden');
+}
+
+function drawRadar() {
+  const svg = document.getElementById('radarSvg');
+  const size = 260, cx = size/2, cy = size/2, r = size*0.38;
+  const n = COMPS.length;
+  const step = 2*Math.PI/n;
+  const getP = (i,v) => {
+    const a = step*i - Math.PI/2;
+    const d = (v/100)*r;
+    return {x: cx+d*Math.cos(a), y: cy+d*Math.sin(a)};
+  };
+  let html = '';
+  [20,40,60,80,100].forEach(lv => {
+    const pts = Array.from({length:n},(_,i)=>getP(i,lv));
+    html += `<polygon points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#E2E8F0" stroke-width="0.5"/>`;
+  });
+  for(let i=0;i<n;i++){
+    const p=getP(i,100);
+    html+=`<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="#E2E8F0" stroke-width="0.5"/>`;
+  }
+  const ideals = COMPS.map(()=>Math.floor(Math.random()*20+70));
+  const scores = COMPS.map(()=>Math.floor(Math.random()*35+50));
+  const idealPts = ideals.map((v,i)=>getP(i,v));
+  const scorePts = scores.map((v,i)=>getP(i,v));
+  html+=`<polygon points="${idealPts.map(p=>p.x+','+p.y).join(' ')}" fill="rgba(59,130,246,0.1)" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+  html+=`<polygon points="${scorePts.map(p=>p.x+','+p.y).join(' ')}" fill="rgba(0,212,170,0.15)" stroke="#00D4AA" stroke-width="2"/>`;
+  COMPS.forEach((c,i) => {
+    const p=getP(i,115);
+    const short = c.length>12 ? c.slice(0,11)+'…' : c;
+    html+=`<text x="${p.x}" y="${p.y}" text-anchor="middle" dominant-baseline="middle" font-size="7" fill="#334155" font-weight="500" font-family="DM Sans">${short}</text>`;
+  });
+  svg.innerHTML = html;
+}
+
+// ============================================================
+// CANDIDATE PORTAL
+// ============================================================
+let candState = {block:0, step:0, mfcAnswers:{}, sjtRankings:[], iatResults:[], likertAnswers:{}};
+let iatTimerId = null, iatStartTime = 0, iatWords = [], iatIdx = 0;
+const TOTAL_STEPS = MFC.length + SJT.length + 8 + LIKERT.length;
+
+function resetCandidate() {
+  candState = {block:0, step:0, mfcAnswers:{}, sjtRankings:[], iatResults:[], likertAnswers:{}};
+  sjtShowInstructions = true;
+  likertShowInstructions = true;
+  iatPracticePhase = 0;
+  document.getElementById('cand-welcome').classList.remove('hidden');
+  document.getElementById('cand-header').classList.add('hidden');
+  ['cand-mfc','cand-sjt','cand-iat','cand-likert','cand-done'].forEach(id => document.getElementById(id).classList.add('hidden'));
+}
+
+function updateProgress() {
+  let cur = 0;
+  if (candState.block === 1) cur = candState.step;
+  else if (candState.block === 2) cur = MFC.length + candState.step;
+  else if (candState.block === 3) cur = MFC.length + SJT.length + candState.step;
+  else if (candState.block === 4) cur = MFC.length + SJT.length + 8 + candState.step;
+  else if (candState.block === 5) cur = TOTAL_STEPS;
+  const pct = Math.round(cur/TOTAL_STEPS*100);
+  document.getElementById('testProgress').style.width = pct+'%';
+  document.getElementById('testPct').textContent = pct+'%';
+  const labels = ['','Bloque 1 — Preferencias','Bloque 2 — Escenarios','Bloque 3 — Categorización Rápida','Bloque 4 — Autoevaluación','Completado'];
+  document.getElementById('blockLabel').textContent = labels[candState.block] || '';
+}
+
+function startTest() {
+  document.getElementById('cand-welcome').classList.add('hidden');
+  document.getElementById('cand-header').classList.remove('hidden');
+  candState.block = 1;
+  candState.step = 0;
+  renderMFC();
+  updateProgress();
+}
+
+// MFC
+function renderMFC() {
+  const el = document.getElementById('cand-mfc');
+  el.classList.remove('hidden');
+  const i = candState.step;
+  if (i >= MFC.length) { el.classList.add('hidden'); candState.block = 2; candState.step = 0; renderSJT(); updateProgress(); return; }
+  const item = MFC[i];
+  let html = `<p style="font-size:13px;color:var(--g500);margin-bottom:8px">Ordena las 3 afirmaciones: ¿cuál te describe MÁS y cuál MENOS?</p>
+    <div style="font-size:12px;color:var(--g500);margin-bottom:12px">Pregunta ${i+1} de ${MFC.length}</div>`;
+  ['a','b','c'].forEach(k => {
+    const sel = candState.mfcAnswers[i+'_'+k] || '';
+    html += `<div class="mfc-card ${sel?'has-answer':''}">
+      <p style="margin:0 0 10px;font-size:14px;color:var(--g900);line-height:1.5">${item[k].t}</p>
+      <div class="mfc-options">
+        ${['Más como yo','Neutro','Menos como yo'].map(o =>
+          `<button class="mfc-opt ${sel===o?'selected':''}" onclick="selectMFC(${i},'${k}','${o}')">${o}</button>`
+        ).join('')}
+      </div>
+    </div>`;
+  });
+  html += `<button class="btn btn-primary" style="margin-top:8px" onclick="nextMFC()">${i < MFC.length-1 ? 'Siguiente →' : 'Continuar al Bloque 2 →'}</button>`;
+  el.innerHTML = html;
+}
+
+function selectMFC(i, k, val) {
+  candState.mfcAnswers[i+'_'+k] = val;
+  renderMFC();
+}
+
+function nextMFC() {
+  candState.step++;
+  renderMFC();
+  updateProgress();
+}
+
+// SJT
+let sjtShowInstructions = true;
+
+function renderSJT() {
+  const el = document.getElementById('cand-sjt');
+  el.classList.remove('hidden');
+  
+  // Show instructions first time
+  if (sjtShowInstructions) {
+    sjtShowInstructions = false;
+    el.innerHTML = `<div style="max-width:540px;margin:0 auto">
+      <div style="background:var(--w);border-radius:12px;padding:24px;border:1px solid var(--g200)">
+        <div style="text-align:center;margin-bottom:16px">
+          <div style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;background:#FEF3C7;border-radius:12px;margin-bottom:8px">
+            <span style="font-size:24px">📋</span>
+          </div>
+          <h2 style="font-size:20px;color:var(--navy);margin:0">Escenarios Laborales</h2>
+        </div>
+        <p style="font-size:14px;color:var(--g700);line-height:1.7;margin-bottom:16px">
+          A continuación leerás <strong>${SJT.length} situaciones</strong> que podrían ocurrir en un entorno de trabajo. Para cada una verás 4 formas posibles de actuar.
+        </p>
+        <div style="background:var(--g50);border-radius:10px;padding:16px;margin-bottom:16px">
+          <p style="font-size:13px;color:var(--g700);margin:0 0 10px;font-weight:600">¿Qué tienes que hacer?</p>
+          <p style="font-size:13px;color:var(--g700);margin:0;line-height:1.6">
+            <strong>Haz clic en las opciones en orden</strong> — primero la que consideres la <strong>mejor</strong> forma de actuar, luego la segunda mejor, y así sucesivamente hasta la peor. Verás un número (1, 2, 3, 4) aparecer junto a cada opción conforme las selecciones. Si te equivocas, haz clic de nuevo para deseleccionar.
+          </p>
+        </div>
+        <div style="background:#F0FDF4;border-radius:10px;padding:14px;margin-bottom:16px;border-left:3px solid var(--green)">
+          <p style="font-size:13px;color:var(--g700);margin:0;line-height:1.5">
+            <strong>No hay trampa:</strong> ninguna opción es perfecta ni terrible. Lo que nos interesa es cómo priorizas diferentes formas de actuar. Tómate el tiempo que necesites para leer bien cada escenario.
+          </p>
+        </div>
+        <div style="text-align:center">
+          <button class="btn btn-primary" style="padding:12px 36px;font-size:15px" onclick="renderSJTQuestion()">Comenzar →</button>
+        </div>
+      </div>
+    </div>`;
+    return;
+  }
+  
+  renderSJTQuestion();
+}
+
+function renderSJTQuestion() {
+  const el = document.getElementById('cand-sjt');
+  el.classList.remove('hidden');
+  const i = candState.step;
+  if (i >= SJT.length) { el.classList.add('hidden'); candState.block = 3; candState.step = 0; startIAT(); updateProgress(); return; }
+  const item = SJT[i];
+  const ranking = candState.sjtRankings[i] || [];
+  let html = `<p style="font-size:13px;color:var(--g500);margin-bottom:8px">Ordena las opciones de la MEJOR a la PEOR forma de actuar.</p>
+    <div style="font-size:12px;color:var(--g500);margin-bottom:12px">Escenario ${i+1} de ${SJT.length}</div>
+    <div class="scenario-box"><p style="margin:0;font-size:14px;color:var(--g900);line-height:1.6">${item.scenario}</p></div>`;
+  item.opts.forEach((opt, j) => {
+    const lbl = ['A','B','C','D'][j];
+    const rank = ranking.indexOf(lbl);
+    const isSel = rank >= 0;
+    html += `<div class="option-card ${isSel?'selected':''}" onclick="selectSJT(${i},'${lbl}')">
+      <div class="option-circle" style="background:${isSel?'var(--accent)':'var(--g100)'};color:${isSel?'var(--navy)':'var(--g500)'}">${isSel?rank+1:lbl}</div>
+      <span style="font-size:14px;color:var(--g900);line-height:1.4">${opt}</span>
+    </div>`;
+  });
+  html += `<button class="btn btn-primary" style="margin-top:8px" onclick="nextSJT()">${i < SJT.length-1 ? 'Siguiente →' : 'Continuar al Bloque 3 →'}</button>`;
+  el.innerHTML = html;
+}
+
+function selectSJT(i, lbl) {
+  if (!candState.sjtRankings[i]) candState.sjtRankings[i] = [];
+  const arr = candState.sjtRankings[i];
+  const idx = arr.indexOf(lbl);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(lbl);
+  renderSJT();
+}
+
+function nextSJT() {
+  candState.step++;
+  renderSJT();
+  updateProgress();
+}
+
+// IAT
+let iatPracticePhase = 0; // 0=instructions, 1=practice, 2=real
+const IAT_PRACTICE = [{w:'Ayudar',cat:'pos'},{w:'Aislado',cat:'neg'},{w:'Unir',cat:'pos'}];
+
+function startIAT() {
+  const el = document.getElementById('cand-iat');
+  el.classList.remove('hidden');
+  iatPracticePhase = 0;
+  showIATInstructions();
+}
+
+function showIATInstructions() {
+  const el = document.getElementById('cand-iat');
+  el.innerHTML = `<div style="max-width:540px;margin:0 auto">
+    <div style="background:var(--w);border-radius:12px;padding:24px;border:1px solid var(--g200)">
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;background:#EDE9FE;border-radius:12px;margin-bottom:8px">
+          <span style="font-size:24px">⚡</span>
+        </div>
+        <h2 style="font-size:20px;color:var(--navy);margin:0">Categorización Rápida</h2>
+      </div>
+      <p style="font-size:14px;color:var(--g700);line-height:1.7;margin-bottom:16px">
+        En este bloque verás <strong>una palabra a la vez</strong> en el centro de la pantalla. Tu tarea es clasificarla en una de las dos categorías lo más <strong>rápido</strong> que puedas.
+      </p>
+      <div style="background:var(--g50);border-radius:10px;padding:16px;margin-bottom:16px">
+        <p style="font-size:13px;color:var(--g700);margin:0 0 12px;font-weight:600">¿Cómo funciona?</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <div style="background:#DCFCE7;color:#166534;padding:6px 12px;border-radius:6px;font-weight:700;font-size:13px;white-space:nowrap">← Izquierda</div>
+          <span style="font-size:13px;color:var(--g700)">Si la palabra pertenece a la categoría de la <strong>izquierda</strong></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="background:#FEE2E2;color:#991B1B;padding:6px 12px;border-radius:6px;font-weight:700;font-size:13px;white-space:nowrap">Derecha →</div>
+          <span style="font-size:13px;color:var(--g700)">Si la palabra pertenece a la categoría de la <strong>derecha</strong></span>
+        </div>
+      </div>
+      <div style="background:#FFFBEB;border-radius:10px;padding:14px;margin-bottom:16px;border-left:3px solid var(--amber)">
+        <p style="font-size:13px;color:var(--g700);margin:0;line-height:1.6">
+          <strong>Importante:</strong> Tienes solo <strong>1.5 segundos</strong> por palabra. No pienses demasiado — responde con tu primera reacción. Si el tiempo se agota, la palabra cambiará automáticamente.
+        </p>
+      </div>
+      <div style="background:var(--g50);border-radius:10px;padding:16px;margin-bottom:16px">
+        <p style="font-size:13px;color:var(--g700);margin:0 0 10px;font-weight:600">Ejemplo:</p>
+        <div style="text-align:center;padding:12px 0">
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+            <span style="padding:5px 14px;background:#DCFCE7;border-radius:6px;font-weight:700;font-size:12px;color:#166534">← TRABAJO EN EQUIPO</span>
+            <span style="padding:5px 14px;background:#FEE2E2;border-radius:6px;font-weight:700;font-size:12px;color:#991B1B">TRABAJO INDIVIDUAL →</span>
+          </div>
+          <div style="font-size:32px;font-weight:800;color:var(--navy);margin:8px 0">Colaborar</div>
+          <div style="font-size:13px;color:var(--g500);margin-top:8px">
+            "Colaborar" se relaciona con <strong>Trabajo en Equipo</strong>, entonces presionarías <span style="background:#DCFCE7;padding:2px 8px;border-radius:4px;font-weight:600;color:#166534">← Izquierda</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--g500);text-align:center;margin-bottom:16px">Primero haremos <strong>3 palabras de práctica</strong> para que te familiarices.</p>
+      <div style="text-align:center">
+        <button class="btn btn-primary" style="padding:12px 36px;font-size:15px" onclick="startIATPractice()">Iniciar Práctica →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function startIATPractice() {
+  iatPracticePhase = 1;
+  iatIdx = 0;
+  iatWords = IAT_PRACTICE;
+  showIATPracticeWord();
+}
+
+function showIATPracticeWord() {
+  const el = document.getElementById('cand-iat');
+  if (iatIdx >= IAT_PRACTICE.length) {
+    showIATPracticeComplete();
+    return;
+  }
+  const word = IAT_PRACTICE[iatIdx];
+  el.innerHTML = `<div class="iat-container">
+    <div style="text-align:center;margin-bottom:8px"><span class="badge badge-yellow" style="font-size:11px">PRÁCTICA — ${iatIdx+1} de ${IAT_PRACTICE.length}</span></div>
+    <div class="iat-cats">
+      <div class="iat-cat iat-cat-pos">← TRABAJO EN EQUIPO</div>
+      <div class="iat-cat iat-cat-neg">TRABAJO INDIVIDUAL →</div>
+    </div>
+    <div class="iat-word">${word.w}</div>
+    <div class="iat-btns">
+      <button class="iat-btn iat-btn-l" onclick="answerIATPractice('left')">←</button>
+      <button class="iat-btn iat-btn-r" onclick="answerIATPractice('right')">→</button>
+    </div>
+    <div class="iat-timer"><div class="fill" id="iatTimerFill"></div></div>
+    <div style="font-size:11px;color:var(--g500);margin-top:6px">1.5 segundos</div>
+  </div>`;
+  iatStartTime = Date.now();
+  iatTimerId = setTimeout(() => { iatIdx++; showIATPracticeWord(); }, 1500);
+}
+
+function answerIATPractice(side) {
+  clearTimeout(iatTimerId);
+  const word = IAT_PRACTICE[iatIdx];
+  const correct = (side==='left'&&word.cat==='pos')||(side==='right'&&word.cat==='neg');
+  const el = document.getElementById('cand-iat');
+  // Show brief feedback
+  const feedbackColor = correct ? '#DCFCE7' : '#FEE2E2';
+  const feedbackText = correct ? '✓ ¡Correcto!' : '✗ Incorrecto — era la otra categoría';
+  const feedbackTextColor = correct ? '#166534' : '#991B1B';
+  el.innerHTML = `<div class="iat-container">
+    <div style="text-align:center;margin-bottom:8px"><span class="badge badge-yellow" style="font-size:11px">PRÁCTICA</span></div>
+    <div style="margin:40px auto;padding:16px 24px;background:${feedbackColor};border-radius:10px;display:inline-block">
+      <span style="font-size:18px;font-weight:700;color:${feedbackTextColor}">${feedbackText}</span>
+    </div>
+  </div>`;
+  setTimeout(() => { iatIdx++; showIATPracticeWord(); }, 800);
+}
+
+function showIATPracticeComplete() {
+  const el = document.getElementById('cand-iat');
+  el.innerHTML = `<div style="text-align:center;padding-top:20px;max-width:440px;margin:0 auto">
+    <div style="width:56px;height:56px;background:#DCFCE7;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--green)">✓</div>
+    <h2 style="font-size:20px;color:var(--navy);margin:0 0 8px">¡Práctica completada!</h2>
+    <p style="font-size:14px;color:var(--g500);line-height:1.6;margin:0 0 8px">Ya entiendes la dinámica. Ahora viene el bloque real.</p>
+    <div style="background:var(--g50);border-radius:8px;padding:12px;margin-bottom:20px">
+      <p style="font-size:13px;color:var(--g700);margin:0;line-height:1.5">Recuerda: responde con tu <strong>primera reacción</strong>. No hay respuestas correctas o incorrectas — lo que importa es tu velocidad natural.</p>
+    </div>
+    <button class="btn btn-primary" style="padding:12px 36px;font-size:15px" onclick="startIATReal()">Comenzar Bloque 3 →</button>
+  </div>`;
+}
+
+function startIATReal() {
+  iatPracticePhase = 2;
+  const all = [...IAT_POS.map(w=>({w,cat:'pos'})),...IAT_NEG.map(w=>({w,cat:'neg'}))];
+  iatWords = all.sort(()=>Math.random()-0.5).slice(0,8);
+  iatIdx = 0;
+  showIATWord();
+}
+
+function showIATWord() {
+  const el = document.getElementById('cand-iat');
+  if (iatIdx >= iatWords.length) {
+    el.classList.add('hidden');
+    candState.block = 4; candState.step = 0;
+    renderLikert();
+    updateProgress();
+    return;
+  }
+  candState.step = iatIdx;
+  updateProgress();
+  const word = iatWords[iatIdx];
+  el.innerHTML = `<div class="iat-container">
+    <div style="text-align:center;margin-bottom:8px"><span style="font-size:12px;color:var(--g500);font-weight:600">${iatIdx+1} de ${iatWords.length}</span></div>
+    <div class="iat-cats">
+      <div class="iat-cat iat-cat-pos">← TRABAJO EN EQUIPO</div>
+      <div class="iat-cat iat-cat-neg">TRABAJO INDIVIDUAL →</div>
+    </div>
+    <div class="iat-word">${word.w}</div>
+    <div class="iat-btns">
+      <button class="iat-btn iat-btn-l" onclick="answerIAT('left')">←</button>
+      <button class="iat-btn iat-btn-r" onclick="answerIAT('right')">→</button>
+    </div>
+    <div class="iat-timer"><div class="fill" id="iatTimerFill"></div></div>
+    <div style="font-size:11px;color:var(--g500);margin-top:6px">1.5 segundos</div>
+  </div>`;
+  iatStartTime = Date.now();
+  iatTimerId = setTimeout(() => {
+    candState.iatResults.push({w:word.w,rt:1500,correct:false});
+    iatIdx++;
+    showIATWord();
+  }, 1500);
+}
+
+function answerIAT(side) {
+  clearTimeout(iatTimerId);
+  const rt = Date.now() - iatStartTime;
+  const word = iatWords[iatIdx];
+  const correct = (side==='left'&&word.cat==='pos')||(side==='right'&&word.cat==='neg');
+  candState.iatResults.push({w:word.w,rt,correct});
+  iatIdx++;
+  showIATWord();
+}
+
+// Likert
+let likertShowInstructions = true;
+
+function renderLikert() {
+  const el = document.getElementById('cand-likert');
+  el.classList.remove('hidden');
+  
+  if (likertShowInstructions) {
+    likertShowInstructions = false;
+    el.innerHTML = `<div style="max-width:540px;margin:0 auto">
+      <div style="background:var(--w);border-radius:12px;padding:24px;border:1px solid var(--g200)">
+        <div style="text-align:center;margin-bottom:16px">
+          <div style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;background:#EDE9FE;border-radius:12px;margin-bottom:8px">
+            <span style="font-size:24px">📝</span>
+          </div>
+          <h2 style="font-size:20px;color:var(--navy);margin:0">Autoevaluación</h2>
+          <p style="font-size:13px;color:var(--g500);margin-top:4px">Último bloque — casi terminas</p>
+        </div>
+        <p style="font-size:14px;color:var(--g700);line-height:1.7;margin-bottom:16px">
+          Leerás <strong>${LIKERT.length} afirmaciones</strong> sobre formas de ser o actuar en el trabajo. Para cada una, indica qué tan de acuerdo estás.
+        </p>
+        <div style="background:var(--g50);border-radius:10px;padding:16px;margin-bottom:16px">
+          <p style="font-size:13px;color:var(--g700);margin:0 0 10px;font-weight:600">La escala va de 1 a 5:</p>
+          <div style="display:flex;gap:4px;justify-content:space-between">
+            <div style="flex:1;text-align:center;padding:8px 4px;background:#FEE2E2;border-radius:6px;font-size:10px;line-height:1.3;color:#991B1B"><strong>1</strong><br>Totalmente en desacuerdo</div>
+            <div style="flex:1;text-align:center;padding:8px 4px;background:#FED7AA;border-radius:6px;font-size:10px;line-height:1.3;color:#9A3412"><strong>2</strong><br>En desacuerdo</div>
+            <div style="flex:1;text-align:center;padding:8px 4px;background:#FEF9C3;border-radius:6px;font-size:10px;line-height:1.3;color:#854D0E"><strong>3</strong><br>Neutro</div>
+            <div style="flex:1;text-align:center;padding:8px 4px;background:#D9F99D;border-radius:6px;font-size:10px;line-height:1.3;color:#3F6212"><strong>4</strong><br>De acuerdo</div>
+            <div style="flex:1;text-align:center;padding:8px 4px;background:#DCFCE7;border-radius:6px;font-size:10px;line-height:1.3;color:#166534"><strong>5</strong><br>Totalmente de acuerdo</div>
+          </div>
+        </div>
+        <div style="background:#F0FDF4;border-radius:10px;padding:14px;margin-bottom:16px;border-left:3px solid var(--green)">
+          <p style="font-size:13px;color:var(--g700);margin:0;line-height:1.5">
+            Responde con honestidad según cómo <strong>realmente eres</strong>, no como crees que deberías ser. No hay respuestas buenas o malas.
+          </p>
+        </div>
+        <div style="text-align:center">
+          <button class="btn btn-primary" style="padding:12px 36px;font-size:15px" onclick="renderLikertQuestion()">Comenzar →</button>
+        </div>
+      </div>
+    </div>`;
+    return;
+  }
+  
+  renderLikertQuestion();
+}
+
+function renderLikertQuestion() {
+  const el = document.getElementById('cand-likert');
+  el.classList.remove('hidden');
+  const i = candState.step;
+  if (i >= LIKERT.length) {
+    el.classList.add('hidden');
+    candState.block = 5;
+    document.getElementById('cand-header').classList.add('hidden');
+    document.getElementById('cand-done').classList.remove('hidden');
+    updateProgress();
+    return;
+  }
+  const item = LIKERT[i];
+  const sel = candState.likertAnswers[i] || 0;
+  const labels = ['Totalmente en desacuerdo','En desacuerdo','Neutro','De acuerdo','Totalmente de acuerdo'];
+  let html = `<p style="font-size:13px;color:var(--g500);margin-bottom:8px">Indica qué tan de acuerdo estás con cada afirmación.</p>
+    <div style="font-size:12px;color:var(--g500);margin-bottom:12px">Pregunta ${i+1} de ${LIKERT.length}</div>
+    <div class="card">
+      <p style="margin:0 0 20px;font-size:16px;color:var(--g900);line-height:1.5;font-weight:500">${item.t}</p>
+      <div class="likert-scale">
+        ${labels.map((l,j) => `<button class="likert-btn ${sel===j+1?'selected':''}" onclick="selectLikert(${i},${j+1})">${l}</button>`).join('')}
+      </div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="nextLikert()">${i < LIKERT.length-1 ? 'Siguiente →' : 'Finalizar Evaluación ✓'}</button>`;
+  el.innerHTML = html;
+}
+
+function selectLikert(i, val) {
+  candState.likertAnswers[i] = val;
+  renderLikert();
+}
+
+function nextLikert() {
+  candState.step++;
+  renderLikert();
+  updateProgress();
+}
+
+// ============================================================
+// HR PORTAL
+// ============================================================
+function initHR() {
+  // Monthly chart
+  const months = [{m:'Sep',v:12},{m:'Oct',v:18},{m:'Nov',v:15},{m:'Dic',v:8},{m:'Ene',v:22},{m:'Feb',v:14}];
+  const maxV = Math.max(...months.map(d=>d.v));
+  const ch = document.getElementById('monthlyChart');
+  ch.innerHTML = months.map(d => `<div class="bar-col">
+    <div class="bar-value">${d.v}</div>
+    <div class="bar" style="height:${(d.v/maxV)*100}px"></div>
+    <div class="bar-label">${d.m}</div>
+  </div>`).join('');
+
+  // Plant table
+  const plants = [{n:'CDMX',e:42,s:72},{n:'GDL',e:28,s:68},{n:'TLC',e:15,s:74},{n:'CORP',e:35,s:71},{n:'BR',e:20,s:69},{n:'PE',e:8,s:76},{n:'GT',e:11,s:70}];
+  const pt = document.getElementById('plantTable');
+  pt.innerHTML = plants.map(p => `<tr>
+    <td style="font-weight:600">${p.n}</td>
+    <td>${p.e}</td>
+    <td><div class="score-bar"><div class="bar"><div class="fill" style="width:${p.s}%;background:${p.s>=70?'var(--green)':'var(--amber)'}"></div></div><span style="font-size:13px;font-weight:700;color:${p.s>=70?'var(--green)':'var(--amber)'}">${p.s}%</span></div></td>
+  </tr>`).join('');
+
+  // Weak competencies
+  const weak = [{n:'Manejo del estrés',a:52,g:-18},{n:'Comunicación asertiva',a:55,g:-15},{n:'Proactividad',a:58,g:-12},{n:'Resolución de problemas',a:60,g:-10},{n:'Adaptabilidad al cambio',a:61,g:-9}];
+  const wc = document.getElementById('weakComps');
+  wc.innerHTML = weak.map(w => `<div class="weak-row">
+    <div class="name">${w.n}</div>
+    <div class="bar-wrap"><div class="bar-fill" style="width:${w.a}%;background:${w.a<55?'var(--red)':w.a<60?'var(--amber)':'var(--blue)'}"></div></div>
+    <div class="gap-val" style="color:var(--red)">${w.g}%</div>
+  </div>`).join('');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  initRecruiter();
+  initHR();
+});
+</script>
+</body>
+</html>
